@@ -1,5 +1,6 @@
 import { error } from "console";
 import inquirer from 'inquirer'
+import { ServiceContainer } from '../core/ServiceContainer';
 
 class ConfigurationQuestions {
     private questionsOne: any[] = [];
@@ -91,6 +92,9 @@ class ConfigurationQuestions {
     // Add questions
     addQuestions = async (config: any) => {
         if (config.settings.syncTypes.includes('Magento database')) {
+            // Offer a full dump without the project tables only when the project config lists them
+            const hasProjectFullStrip = Boolean(ServiceContainer.getInstance().getConfig().getProjectConfig()?.databaseStripFull);
+
             this.questionsOne.push(
                 {
                     type: 'select',
@@ -107,7 +111,13 @@ class ConfigurationQuestions {
                     name: 'strip',
                     default: 'stripped',
                     message: 'Select a preset configuration:',
-                    choices: ['stripped', 'keep customer data', 'full', 'full and human readable'],
+                    choices: [
+                        'stripped',
+                        'keep customer data',
+                        'full',
+                        ...(hasProjectFullStrip ? ['full, strip project tables'] : []),
+                        'full and human readable'
+                    ],
                     when: (answers: any) => answers.stripMode === 'preset'
                 },
                 {

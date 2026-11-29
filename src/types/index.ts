@@ -63,7 +63,10 @@ export interface ProjectConfig {
         default: string[];
         custom: string[];
     };
-    databaseStripFull?: string;
+    databaseStripFull?: string | {
+        default: string[];
+        custom: string[];
+    };
     wordpress_domains?: Record<string, string>;  // blog_id -> local domain
 }
 

@@ -29,7 +29,7 @@ class DownloadTask {
     private useCompression: boolean = true; // Enable speed optimization
 
     /**
-     * Convert project databaseStripDevelopment to string format
+     * Convert project strip tables (databaseStripDevelopment or databaseStripFull) to string format
      * Supports both string (backward compatible) and object format
      */
     private getProjectStripTablesString(projectStripTables: string | { default: string[]; custom: string[] } | undefined): string {
@@ -455,6 +455,14 @@ class DownloadTask {
                                 customTables: customTables
                             });
                         }
+                    } else if (config.settings.strip === 'full, strip project tables') {
+                        // FULL dump, but strip the tables listed in databaseStripFull of the project config
+                        const projectConfig = this.services.getConfig().getProjectConfig();
+                        const projectStripTables = this.getProjectStripTablesString(projectConfig?.databaseStripFull);
+                        stripOptions = projectStripTables ? `--strip=${shellEscape(projectStripTables)}` : '';
+                        logger.info('Using full database dump with project strip tables', {
+                            projectTables: projectStripTables
+                        });
                     } else if (config.settings.strip === 'full and human readable') {
                         // FULL dump with human-readable format - NO stripping
                         stripOptions = '';
