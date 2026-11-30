@@ -1,4 +1,4 @@
-import {localhostMagentoRootExec, sshMagentoRootFolderMagerunCommand} from '../utils/Console';
+import {localhostMagentoRootExec, shellEscape, sshMagentoRootFolderMagerunCommand} from '../utils/Console';
 import { Listr } from 'listr2';
 import fs from "fs";
 import { ServiceContainer } from '../core/ServiceContainer';
@@ -30,13 +30,10 @@ class MagentoConfigureTask {
     private async executeQuery(query: string, config: any): Promise<void> {
         if (config.settings.isDdevActive) {
             // Direct MySQL for DDEV - much faster!
-            const escapedQuery = query
-                .replace(/\\/g, '\\\\')  // Escape backslashes first
-                .replace(/"/g, '\\"');    // Then escape double quotes
-            await localhostMagentoRootExec(`ddev mysql -e "${escapedQuery}"`, config);
+            await localhostMagentoRootExec(`ddev mysql -e ${shellEscape(query)}`, config);
         } else {
             // Standard environment uses magerun2
-            await localhostMagentoRootExec(`${config.settings.magerun2CommandLocal} db:query "${query}"`, config);
+            await localhostMagentoRootExec(`${config.settings.magerun2CommandLocal} db:query ${shellEscape(query)}`, config);
         }
     }
 
@@ -399,8 +396,7 @@ class MagentoConfigureTask {
 
                         // Database queries
                         if (config.settings.databaseCommand && config.settings.databaseCommand.length > 0) {
-                            const dbQuery = config.settings.databaseCommand.replace(/'/g, '"');
-                            await this.executeQuery(dbQuery, config);
+                            await this.executeQuery(config.settings.databaseCommand, config);
                         }
                     }
                 }
