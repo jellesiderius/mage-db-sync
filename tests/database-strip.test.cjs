@@ -90,3 +90,10 @@ test('project strip preset is offered only when databaseStripFull is set', async
     assert.ok(!(await stripChoices(t, { databaseStripDevelopment: 'custom_log' })).includes(PRESET));
     assert.ok(!(await stripChoices(t, null)).includes(PRESET));
 });
+
+test('project strip preset is hidden when databaseStripFull contains no table names', async (t) => {
+    for (const databaseStripFull of ['', ' \t\n ', { default: [], custom: [] }, { default: [' '], custom: [''] }, {}]) {
+        assert.ok(!(await stripChoices(t, { databaseStripFull })).includes(PRESET), JSON.stringify(databaseStripFull));
+    }
+    assert.ok((await stripChoices(t, { databaseStripFull: { default: [], custom: ['custom_log_*'] } })).includes(PRESET));
+});

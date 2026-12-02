@@ -93,7 +93,11 @@ class ConfigurationQuestions {
     addQuestions = async (config: any) => {
         if (config.settings.syncTypes.includes('Magento database')) {
             // Offer a full dump without the project tables only when the project config lists them
-            const hasProjectFullStrip = Boolean(ServiceContainer.getInstance().getConfig().getProjectConfig()?.databaseStripFull);
+            const projectFullStrip = ServiceContainer.getInstance().getConfig().getProjectConfig()?.databaseStripFull;
+            const hasProjectFullStrip = typeof projectFullStrip === 'string'
+                ? projectFullStrip.trim().length > 0
+                : [...(projectFullStrip?.default || []), ...(projectFullStrip?.custom || [])]
+                    .some(table => table.trim().length > 0);
 
             this.questionsOne.push(
                 {
