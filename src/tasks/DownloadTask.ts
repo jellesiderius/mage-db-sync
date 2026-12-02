@@ -416,7 +416,7 @@ class DownloadTask {
                         }
 
                         const customStripString = customStripParts.join(' ');
-                        stripOptions = customStripString ? `--strip="${customStripString}"` : '';
+                        stripOptions = customStripString ? `--strip=${shellEscape(customStripString)}` : '';
 
                         logger.info('Using custom strip configuration', {
                             keepOptions,
@@ -442,7 +442,7 @@ class DownloadTask {
                             .filter(option => option.trim())
                             .join(' ');
 
-                        stripOptions = combinedStripOptions ? `--strip="${combinedStripOptions}"` : '';
+                        stripOptions = combinedStripOptions ? `--strip=${shellEscape(combinedStripOptions)}` : '';
 
                         if (projectStripTables) {
                             logger.info('Added project-specific strip tables for keep customer data mode', {
@@ -492,7 +492,7 @@ class DownloadTask {
                             .filter(option => option.trim())
                             .join(' ');
 
-                        stripOptions = combinedStripOptions ? `--strip="${combinedStripOptions}"` : '';
+                        stripOptions = combinedStripOptions ? `--strip=${shellEscape(combinedStripOptions)}` : '';
 
                         if (projectStripTables) {
                             logger.info('Added project-specific strip tables for development mode', {
