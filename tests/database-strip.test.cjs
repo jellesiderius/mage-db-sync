@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const consoleUtils = require('../dist/utils/Console');
 const { ServiceContainer } = require('../dist/core/ServiceContainer');
@@ -96,4 +98,15 @@ test('project strip preset is hidden when databaseStripFull contains no table na
         assert.ok(!(await stripChoices(t, { databaseStripFull })).includes(PRESET), JSON.stringify(databaseStripFull));
     }
     assert.ok((await stripChoices(t, { databaseStripFull: { default: [], custom: ['custom_log_*'] } })).includes(PRESET));
+});
+
+test('keep customer data preset does not strip customer groups', () => {
+    const staticSettingsPath = path.join(__dirname, '..', 'config', 'static-settings.json');
+    const staticSettings = JSON.parse(fs.readFileSync(staticSettingsPath, 'utf8'));
+    const keepCustomerData = staticSettings.settings.databaseStripKeepCustomerData;
+    const allTables = [...keepCustomerData.default, ...keepCustomerData.custom];
+
+    for (const group of ['@customers', '@trade', '@development']) {
+        assert.ok(!allTables.includes(group), `databaseStripKeepCustomerData must not include ${group}`);
+    }
 });

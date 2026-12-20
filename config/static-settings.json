@@ -185,7 +185,6 @@
         },
         "databaseStripKeepCustomerData": {
             "default": [
-                "@customers",
                 "@dotmailer",
                 "@quotes",
                 "quote",
